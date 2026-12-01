@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Info Kepegawaian</title>
+<title>Informasi Kepegawaian</title>
 <style>
 :root{--bg:#eef2f7;--card:#fff;--text:#14202f;--muted:#5d6b82;--line:#dde4ee;--bar:#10223d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#162033;--text:#eaf0fa;--muted:#9aa8c0;--line:#25324b;--bar:#070d19;color-scheme:dark}}
@@ -75,6 +75,9 @@ nav .hint{flex:1;color:#fff;opacity:.75;font-size:14px;text-align:center;align-s
 .panel small{color:var(--muted)}
 .panel p{font-size:17px;line-height:1.55;margin:12px 0 18px;white-space:pre-line}
 .panel .close{width:100%;min-height:52px;border-radius:16px;background:var(--bar);color:#fff;font-weight:700;text-align:center}
+.panel .pdf{width:100%;height:58vh;border:0;display:block;background:#fff}
+.panel .btn{display:block;width:100%;min-height:52px;line-height:52px;border-radius:16px;background:#f59e0b;color:#2a1700;font-weight:700;text-align:center;text-decoration:none;margin-bottom:10px}
+.tag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:700;background:#ef4444;color:#fff;border-radius:8px;padding:2px 8px;margin-top:2px}
 button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ticker div{animation:none;padding-left:12px}.slide,.panel{transition:none;animation:none}}
 </style>
@@ -82,7 +85,7 @@ button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="logo" id="logo">🏛️</span><div><b id="ttl">Info Kepegawaian</b><small id="sub"></small></div></div>
+    <div class="brand"><span class="logo" id="logo">🏛️</span><div><b id="ttl">Informasi Kepegawaian</b><small id="sub"></small></div></div>
     <div class="clock"><b id="time">--:--</b><small id="date"></small></div>
   </header>
   <div class="ticker" id="tick" hidden><div id="tickt"></div></div>
@@ -96,9 +99,9 @@ button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 const CONFIG={
   // Tempel tautan CSV dari Google Sheets (Berkas → Bagikan → Publikasikan ke web → CSV)
   sheetCsvUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRjahXED1Z7zfH-fBcDK_1f9kbWO4E0sAb7VqeVIfk3SKg7idJ9e6_7IuRxnTkQLvf8QdkNegobXEK2/pub?gid=801950616&single=true&output=csv",
-  judul:"Kios Informasi",
-  subjudul:"Layanan & pengumuman warga",
-  logo:"🏛️",
+  judul:"Subbag Kepegawaian",
+  subjudul:"Kejaksaan Tinggi Aceh",
+  logo:"⚖️",
   segarkanMenit:5,   // seberapa sering isi diperbarui dari Sheet
   diamDetik:60       // kembali ke beranda bila layar tidak disentuh
 };
@@ -151,14 +154,14 @@ function build(rows){
 let u=0;
 const art=(h,n,e)=>{u++;return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 58%)"/><stop offset="1" stop-color="hsl(${(h+50)%360} 70% 36%)"/></linearGradient></defs><rect width="400" height="220" fill="url(#g${u})"/><circle cx="${60+n*70%300}" cy="${40+n*37%120}" r="${70+n%3*20}" fill="#fff" opacity=".13"/><circle cx="${340-n*50%200}" cy="${190-n*23%80}" r="90" fill="#fff" opacity=".1"/><path d="M0 170 Q100 ${130+n%3*15} 200 165 T400 150 V220 H0Z" fill="#fff" opacity=".15"/><text x="200" y="138" font-size="84" text-anchor="middle">${esc(e)}</text></svg>`};
 const imgSrc=v=>{v=(v||'').trim();if(!v)return'';const m=v.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);if(m)return`https://drive.google.com/thumbnail?id=${m[1]||m[2]}&sz=w1000`;if(/^https:/.test(v))return v;if(/^[\w-]{20,}$/.test(v))return`https://drive.google.com/thumbnail?id=${v}&sz=w1000`;return''};
-const pic=(r,h,n)=>{const e=r.ikon||'📄',s=imgSrc(r.gambar);return s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-h="${h}" data-n="${n}" data-e="${esc(e)}">`:art(h,n,e)};
+const pic=(r,h,n)=>{const e=r.ikon||(r.pdf?'📑':'📄'),s=imgSrc(r.gambar||r.pdf);return s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-h="${h}" data-n="${n}" data-e="${esc(e)}">`:art(h,n,e)};
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.e){i.outerHTML=art(+i.dataset.h,+i.dataset.n,i.dataset.e)}},true);
 
 let D={t:'Beranda',c:[]},H=[],path=[D],hs=0,ht=null,idle=null,last='',demo=false;
 
 const hero=()=>H.length?`<div class="hero">${H.map((x,k)=>`<button class="slide ${k?'':'on'}" data-hi="${k}">${pic(x.r,x.h,k)}<div class="cap"><b>${esc(x.r.judul)}</b><small>${esc(x.r.tanggal)}</small></div></button>`).join('')}<div class="dots">${H.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div></div>`:'';
 const tiles=a=>`<div class="grid">${a.map((n,k)=>`<button class="tile" data-go="${k}" style="--h:${n.h}"><span class="ico">${esc(n.e)}</span><span><b>${esc(n.t)}</b><small>${n.c?n.c.length+' submenu':n.i.length+' info'}</small></span></button>`).join('')}</div>`;
-const cards=n=>`<div class="${n.g?'gal':'list'}">${n.i.map((it,k)=>`<button class="card" data-item="${k}"><div class="thumb">${pic(it,n.h,k+path.length)}</div><div class="meta"><b>${esc(it.judul)}</b><small>${esc(it.tanggal)}</small>${n.g||!it.teks?'':`<p>${esc(it.teks)}</p>`}</div></button>`).join('')}</div>`;
+const cards=n=>`<div class="${n.g?'gal':'list'}">${n.i.map((it,k)=>`<button class="card" data-item="${k}"><div class="thumb">${pic(it,n.h,k+path.length)}</div><div class="meta"><b>${esc(it.judul)}</b><small>${esc(it.tanggal)}</small>${it.pdf?'<span class="tag">PDF</span>':''}${n.g||!it.teks?'':`<p>${esc(it.teks)}</p>`}</div></button>`).join('')}</div>`;
 
 function render(){
   clearInterval(ht);
@@ -171,8 +174,12 @@ function render(){
   if(home&&H.length>1){hs=0;ht=setInterval(()=>go(hs+1),5000)}
 }
 function go(k){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots i');if(!s.length)return;hs=(k+s.length)%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===hs));d.forEach((e,i)=>e.classList.toggle('on',i===hs))}
+const pdfId=v=>{v=(v||'').trim();const m=v.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);return m?(m[1]||m[2]):(/^[\w-]{20,}$/.test(v)?v:'')};
 function openSheet(r,h,n){
-  $('#panel').innerHTML=`<div class="pic">${pic(r,h,n)}</div><div class="body"><h2>${esc(r.judul)}</h2><small>${esc(r.tanggal)}</small><p>${esc(r.teks)}</p><button class="close" data-act="close">Tutup</button></div>`;
+  const p=pdfId(r.pdf);
+  const top=p?`<iframe class="pdf" src="https://drive.google.com/file/d/${p}/preview" title="${esc(r.judul)}" allow="fullscreen"></iframe>`:`<div class="pic">${pic(r,h,n)}</div>`;
+  const open=p?`<a class="btn" href="https://drive.google.com/file/d/${p}/view" target="_blank" rel="noopener">Buka layar penuh</a>`:'';
+  $('#panel').innerHTML=`${top}<div class="body"><h2>${esc(r.judul)}</h2><small>${esc(r.tanggal)}</small>${r.teks?`<p>${esc(r.teks)}</p>`:''}${open}<button class="close" data-act="close">Tutup</button></div>`;
   $('#sheet').classList.add('on');
 }
 document.addEventListener('click',e=>{
