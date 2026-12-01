@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Info Kepegawaian</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--text:#14202f;--muted:#5d6b82;--line:#dde4ee;--bar:#10223d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#162033;--text:#eaf0fa;--muted:#9aa8c0;--line:#25324b;--bar:#070d19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#162033;--text:#eaf0fa;--muted:#9aa8c0;--line:#25324b;--bar:#070d19;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+#app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+header{background:var(--bar);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{font-size:28px;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:17px;line-height:1.2}
+.brand small{opacity:.7;font-size:12px}
+.clock{text-align:right;flex:none}
+.clock b{font-size:26px;font-variant-numeric:tabular-nums}
+.clock small{display:block;opacity:.7;font-size:11px}
+.ticker{background:#f59e0b;color:#2a1700;overflow:hidden;white-space:nowrap;font-weight:700;font-size:14px;padding:8px 0}
+.ticker[hidden]{display:none}
+.ticker div{display:inline-block;padding-left:100%;animation:run 40s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 20px;-webkit-overflow-scrolling:touch}
+.crumb{font-size:13px;color:var(--muted);margin:0 2px 10px}
+h1{font-size:24px;margin:0 0 14px;line-height:1.2}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.hero{position:relative;height:210px;border-radius:24px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .6s;width:100%}
+.slide.on{opacity:1}
+.slide svg,.slide img{width:100%;height:100%;display:block;object-fit:cover}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgb(0 0 0/.72));color:#fff}
+.cap b{font-size:18px;display:block;line-height:1.25}
+.cap small{opacity:.85}
+.dots{position:absolute;top:12px;right:14px;display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:9px;background:#fff;opacity:.45;transition:.3s}
+.dots i.on{opacity:1;width:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:linear-gradient(150deg,hsl(var(--h) 78% 56%),hsl(calc(var(--h) + 35) 72% 38%));color:#fff;border-radius:22px;padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 16px hsl(var(--h) 70% 30%/.35);transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile .ico{font-size:40px;line-height:1}
+.tile b{font-size:18px;display:block}
+.tile small{opacity:.85;font-size:12px}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;width:100%;transition:transform .12s}
+.card:active{transform:scale(.98)}
+.thumb{width:104px;flex:none;border-radius:12px;overflow:hidden;min-height:92px}
+.thumb svg,.thumb img,.pic svg,.pic img{width:100%;height:100%;display:block;object-fit:cover}
+.meta{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.meta b{font-size:16px;line-height:1.25}
+.meta small{color:var(--muted)}
+.meta p{margin:2px 0 0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gal .card{flex-direction:column;padding:0;overflow:hidden;gap:0}
+.gal .thumb{width:100%;height:130px;border-radius:0}
+.gal .meta{padding:10px 12px 12px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+nav{display:flex;gap:10px;padding:10px 14px 12px;background:var(--bar)}
+nav button{flex:1;min-height:52px;border-radius:16px;background:rgb(255 255 255/.12);color:#fff;font-weight:700;font-size:16px;text-align:center}
+nav button:active{background:rgb(255 255 255/.25)}
+nav .hint{flex:1;color:#fff;opacity:.75;font-size:14px;text-align:center;align-self:center}
+.sheet{position:fixed;inset:0;background:rgb(5 10 20/.6);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:720px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.panel .pic{height:220px}
+.panel .body{padding:16px 20px 0}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.25}
+.panel small{color:var(--muted)}
+.panel p{font-size:17px;line-height:1.55;margin:12px 0 18px;white-space:pre-line}
+.panel .close{width:100%;min-height:52px;border-radius:16px;background:var(--bar);color:#fff;font-weight:700;text-align:center}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none;padding-left:12px}.slide,.panel{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="logo" id="logo">🏛️</span><div><b id="ttl">Info Kepegawaian</b><small id="sub"></small></div></div>
+    <div class="clock"><b id="time">--:--</b><small id="date"></small></div>
+  </header>
+  <div class="ticker" id="tick" hidden><div id="tickt"></div></div>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script>
+/* ============ PENGATURAN: ubah bagian ini saja ============ */
+const CONFIG={
+  // Tempel tautan CSV dari Google Sheets (Berkas → Bagikan → Publikasikan ke web → CSV)
+  sheetCsvUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRjahXED1Z7zfH-fBcDK_1f9kbWO4E0sAb7VqeVIfk3SKg7idJ9e6_7IuRxnTkQLvf8QdkNegobXEK2/pub?gid=801950616&single=true&output=csv",
+  judul:"Kios Informasi",
+  subjudul:"Layanan & pengumuman warga",
+  logo:"🏛️",
+  segarkanMenit:5,   // seberapa sering isi diperbarui dari Sheet
+  diamDetik:60       // kembali ke beranda bila layar tidak disentuh
+};
+/* ========================================================== */
+
+const DEMO=`menu,ikon_menu,submenu,ikon_submenu,judul,tanggal,teks,gambar,ikon
+TICKER,,,,Contoh teks berjalan: isi Sheet Anda untuk menggantinya,,,,
+SLIDER,,,,Selamat datang,Hari ini,"Ini data contoh. Tempel tautan CSV Google Sheets di bagian CONFIG.",,👋
+Pengumuman,📢,Terbaru,🆕,Libur layanan akhir tahun,1 Des 2026,"Layanan tatap muka ditutup 25–26 Desember 2026.",,🏛️
+Pengumuman,,Penting,⚠️,Waspada penipuan,27 Nov 2026,"Petugas tidak pernah meminta kode OTP.",,🔒
+Agenda,📅,Hari ini,⏰,Pemeriksaan kesehatan,09.00 – 12.00,"Gratis di aula lantai 1.",,🩺
+Galeri,🖼️,Kegiatan,🎈,Penanaman pohon,Okt 2026,,,🌳`;
+
+const HUES=[215,150,32,285,340,48,190,15];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function csv(t){
+  t=t.replace(/^\uFEFF/,'');const R=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';R.push(r);r=[]}
+    else c+=ch}
+  if(c||r.length){r.push(c);R.push(r)}
+  const h=(R.shift()||[]).map(x=>x.trim().toLowerCase());
+  return R.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
+}
+function build(rows){
+  const T=[],S=[],M=new Map();
+  rows.forEach(r=>{
+    const m=(r.menu||'').trim();if(!m)return;
+    const K=m.toUpperCase();
+    if(K==='TICKER'){if(r.judul)T.push(r.judul);return}
+    if(K==='SLIDER'){S.push(r);return}
+    let a=M.get(m);if(!a){a={t:m,e:'',h:HUES[M.size%HUES.length],c:new Map()};M.set(m,a)}
+    if(r.ikon_menu)a.e=r.ikon_menu;
+    const s=(r.submenu||'Umum').trim();let b=a.c.get(s);
+    if(!b){b={t:s,e:'',h:(a.h+25*(a.c.size+1))%360,i:[]};a.c.set(s,b)}
+    if(r.ikon_submenu)b.e=r.ikon_submenu;
+    b.i.push(r);
+  });
+  const c=[...M.values()].map(a=>({t:a.t,e:a.e||'📁',h:a.h,c:[...a.c.values()].map(b=>({...b,e:b.e||'📄',g:b.i.every(x=>!x.teks)}))}));
+  let sl=S.map((r,k)=>({r,h:HUES[k%HUES.length]}));
+  if(!sl.length)c.forEach(a=>a.c.slice(0,1).forEach(b=>b.i[0]&&sl.push({r:b.i[0],h:b.h})));
+  return{root:{t:'Beranda',c},ticker:T,slides:sl.slice(0,6)};
+}
+
+let u=0;
+const art=(h,n,e)=>{u++;return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 58%)"/><stop offset="1" stop-color="hsl(${(h+50)%360} 70% 36%)"/></linearGradient></defs><rect width="400" height="220" fill="url(#g${u})"/><circle cx="${60+n*70%300}" cy="${40+n*37%120}" r="${70+n%3*20}" fill="#fff" opacity=".13"/><circle cx="${340-n*50%200}" cy="${190-n*23%80}" r="90" fill="#fff" opacity=".1"/><path d="M0 170 Q100 ${130+n%3*15} 200 165 T400 150 V220 H0Z" fill="#fff" opacity=".15"/><text x="200" y="138" font-size="84" text-anchor="middle">${esc(e)}</text></svg>`};
+const imgSrc=v=>{v=(v||'').trim();if(!v)return'';const m=v.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);if(m)return`https://drive.google.com/thumbnail?id=${m[1]||m[2]}&sz=w1000`;if(/^https:/.test(v))return v;if(/^[\w-]{20,}$/.test(v))return`https://drive.google.com/thumbnail?id=${v}&sz=w1000`;return''};
+const pic=(r,h,n)=>{const e=r.ikon||'📄',s=imgSrc(r.gambar);return s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-h="${h}" data-n="${n}" data-e="${esc(e)}">`:art(h,n,e)};
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.e){i.outerHTML=art(+i.dataset.h,+i.dataset.n,i.dataset.e)}},true);
+
+let D={t:'Beranda',c:[]},H=[],path=[D],hs=0,ht=null,idle=null,last='',demo=false;
+
+const hero=()=>H.length?`<div class="hero">${H.map((x,k)=>`<button class="slide ${k?'':'on'}" data-hi="${k}">${pic(x.r,x.h,k)}<div class="cap"><b>${esc(x.r.judul)}</b><small>${esc(x.r.tanggal)}</small></div></button>`).join('')}<div class="dots">${H.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div></div>`:'';
+const tiles=a=>`<div class="grid">${a.map((n,k)=>`<button class="tile" data-go="${k}" style="--h:${n.h}"><span class="ico">${esc(n.e)}</span><span><b>${esc(n.t)}</b><small>${n.c?n.c.length+' submenu':n.i.length+' info'}</small></span></button>`).join('')}</div>`;
+const cards=n=>`<div class="${n.g?'gal':'list'}">${n.i.map((it,k)=>`<button class="card" data-item="${k}"><div class="thumb">${pic(it,n.h,k+path.length)}</div><div class="meta"><b>${esc(it.judul)}</b><small>${esc(it.tanggal)}</small>${n.g||!it.teks?'':`<p>${esc(it.teks)}</p>`}</div></button>`).join('')}</div>`;
+
+function render(){
+  clearInterval(ht);
+  const n=path[path.length-1],home=path.length===1;
+  let h='';
+  if(home){h=(demo?`<div class="note">Mode contoh. Tempel tautan CSV Google Sheets di bagian CONFIG pada file ini.</div>`:'')+hero()+(n.c.length?`<h1>Menu utama</h1>`+tiles(n.c):`<div class="empty">Belum ada isi. Isi Google Sheet Anda.</div>`)}
+  else h=`<div class="crumb">${path.map(p=>esc(p.t)).join(' › ')}</div><h1>${esc(n.e||'')} ${esc(n.t)}</h1>`+(n.c?tiles(n.c):cards(n));
+  $('#main').innerHTML=h;$('#main').scrollTop=0;
+  $('#nav').innerHTML=home?`<span class="hint">Sentuh menu untuk memulai</span>`:`<button data-act="back">← Kembali</button><button data-act="home">🏠 Beranda</button>`;
+  if(home&&H.length>1){hs=0;ht=setInterval(()=>go(hs+1),5000)}
+}
+function go(k){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots i');if(!s.length)return;hs=(k+s.length)%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===hs));d.forEach((e,i)=>e.classList.toggle('on',i===hs))}
+function openSheet(r,h,n){
+  $('#panel').innerHTML=`<div class="pic">${pic(r,h,n)}</div><div class="body"><h2>${esc(r.judul)}</h2><small>${esc(r.tanggal)}</small><p>${esc(r.teks)}</p><button class="close" data-act="close">Tutup</button></div>`;
+  $('#sheet').classList.add('on');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,#sheet');if(!b)return;
+  const n=path[path.length-1];
+  if(b.id==='sheet'||b.dataset.act==='close'){$('#sheet').classList.remove('on');return}
+  if(b.dataset.go!==undefined){path.push(n.c[+b.dataset.go]);render()}
+  else if(b.dataset.item!==undefined){openSheet(n.i[+b.dataset.item],n.h,+b.dataset.item+path.length)}
+  else if(b.dataset.hi!==undefined){const x=H[+b.dataset.hi];openSheet(x.r,x.h,+b.dataset.hi)}
+  else if(b.dataset.act==='back'){path.pop();render()}
+  else if(b.dataset.act==='home'){path=[D];render()}
+});
+function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(path.length>1||$('#sheet').classList.contains('on')){path=[D];$('#sheet').classList.remove('on');render()}},CONFIG.diamDetik*1000)}
+['pointerdown','touchstart','scroll'].forEach(v=>document.addEventListener(v,resetIdle,{passive:true,capture:true}));
+
+async function load(first){
+  let t='';demo=false;
+  try{
+    if(!CONFIG.sheetCsvUrl)throw 0;
+    const res=await fetch(CONFIG.sheetCsvUrl+(CONFIG.sheetCsvUrl.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw 0;t=await res.text();
+    try{localStorage.setItem('kios-csv',t)}catch(e){}
+  }catch(e){
+    try{t=localStorage.getItem('kios-csv')||''}catch(_){}
+    if(!t||!CONFIG.sheetCsvUrl){t=DEMO;demo=!CONFIG.sheetCsvUrl}
+  }
+  if(t===last&&!first)return;last=t;
+  const d=build(csv(t));D=d.root;H=d.slides;path=[D];
+  $('#tick').hidden=!d.ticker.length;
+  $('#tickt').innerHTML=d.ticker.map(x=>'📌 '+esc(x)).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+  $('#sheet').classList.remove('on');render();
+}
+function tick(){const d=new Date();
+  $('#time').textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+  $('#date').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+$('#ttl').textContent=CONFIG.judul;$('#sub').textContent=CONFIG.subjudul;$('#logo').textContent=CONFIG.logo;document.title=CONFIG.judul;
+tick();setInterval(tick,1000);resetIdle();load(true);
+setInterval(()=>{if(path.length===1&&!$('#sheet').classList.contains('on'))load(false)},CONFIG.segarkanMenit*60000);
+</script>
+</body>
+</html>
