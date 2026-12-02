@@ -75,6 +75,10 @@ nav .hint{flex:1;color:#fff;opacity:.75;font-size:14px;text-align:center;align-s
 .panel small{color:var(--muted)}
 .panel p{font-size:17px;line-height:1.55;margin:12px 0 18px;white-space:pre-line}
 .panel .close{width:100%;min-height:52px;border-radius:16px;background:var(--bar);color:#fff;font-weight:700;text-align:center}
+.hero{touch-action:pan-y}
+.panel p a{color:#1d4ed8;font-weight:700;text-decoration:underline;word-break:break-word}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .panel p a{color:#8ab8ff}}
+:root[data-theme="dark"] .panel p a{color:#8ab8ff}
 .panel .pdf{width:100%;height:58vh;border:0;display:block;background:#fff}
 .panel .btn{display:block;width:100%;min-height:52px;line-height:52px;border-radius:16px;background:#f59e0b;color:#2a1700;font-weight:700;text-align:center;text-decoration:none;margin-bottom:10px}
 .tag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:700;background:#ef4444;color:#fff;border-radius:8px;padding:2px 8px;margin-top:2px}
@@ -101,7 +105,7 @@ const CONFIG={
   sheetCsvUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRjahXED1Z7zfH-fBcDK_1f9kbWO4E0sAb7VqeVIfk3SKg7idJ9e6_7IuRxnTkQLvf8QdkNegobXEK2/pub?gid=801950616&single=true&output=csv",
   judul:"Subbag Kepegawaian",
   subjudul:"Kejaksaan Tinggi Aceh",
-  logo:"⚖️",
+  logo:"🏛️",
   segarkanMenit:5,   // seberapa sering isi diperbarui dari Sheet
   diamDetik:60       // kembali ke beranda bila layar tidak disentuh
 };
@@ -131,10 +135,22 @@ function csv(t){
   const h=(R.shift()||[]).map(x=>x.trim().toLowerCase());
   return R.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
 }
+const BLN={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+function parseTgl(s){
+  s=(s||'').trim();let m,y,mo,d;
+  if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)){y=+m[1];mo=+m[2];d=+m[3]}
+  else if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/)){y=+m[3];d=+m[1];mo=+m[2];if(mo>12&&d<=12){[d,mo]=[mo,d]}}
+  else if(m=s.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})/)){y=+m[3];d=+m[1];mo=BLN[m[2].slice(0,3).toLowerCase()]}
+  else return null;
+  if(!mo||mo>12||!d||d>31)return null;
+  return new Date(y,mo-1,d);
+}
+/* tampil sampai akhir tanggal kadaluarsa; tersembunyi mulai hari berikutnya */
+const expired=v=>{const e=parseTgl(v);if(!e)return false;const n=new Date();return e<new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 function build(rows){
   const T=[],S=[],M=new Map();
   rows.forEach(r=>{
-    const m=(r.menu||'').trim();if(!m)return;
+    const m=(r.menu||'').trim();if(!m||expired(r.kadaluarsa))return;
     const K=m.toUpperCase();
     if(K==='TICKER'){if(r.judul)T.push(r.judul);return}
     if(K==='SLIDER'){S.push(r);return}
@@ -174,16 +190,25 @@ function render(){
   if(home&&H.length>1){hs=0;ht=setInterval(()=>go(hs+1),5000)}
 }
 function go(k){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots i');if(!s.length)return;hs=(k+s.length)%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===hs));d.forEach((e,i)=>e.classList.toggle('on',i===hs))}
+const rich=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s<&)]|&amp;)+)\)|(https?:\/\/(?:[^\s<&]|&amp;)*(?:[^\s<&.,;:!?)]|&amp;))/g,(m,l,a,b)=>{const u=a||b;return `<a href="${u}" target="_blank" rel="noopener">${l||u}</a>`});
+let sx=null,sw=false;
+$('#main').addEventListener('pointerdown',e=>{sw=false;sx=e.target.closest('.hero')?e.clientX:null});
+$('#main').addEventListener('pointerup',e=>{
+  if(sx===null)return;const d=e.clientX-sx;sx=null;
+  if(Math.abs(d)>40){sw=true;go(hs+(d<0?1:-1));clearInterval(ht);ht=setInterval(()=>go(hs+1),5000)}
+});
 const pdfId=v=>{v=(v||'').trim();const m=v.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);return m?(m[1]||m[2]):(/^[\w-]{20,}$/.test(v)?v:'')};
 function openSheet(r,h,n){
   const p=pdfId(r.pdf);
   const top=p?`<iframe class="pdf" src="https://drive.google.com/file/d/${p}/preview" title="${esc(r.judul)}" allow="fullscreen"></iframe>`:`<div class="pic">${pic(r,h,n)}</div>`;
   const open=p?`<a class="btn" href="https://drive.google.com/file/d/${p}/view" target="_blank" rel="noopener">Buka layar penuh</a>`:'';
-  $('#panel').innerHTML=`${top}<div class="body"><h2>${esc(r.judul)}</h2><small>${esc(r.tanggal)}</small>${r.teks?`<p>${esc(r.teks)}</p>`:''}${open}<button class="close" data-act="close">Tutup</button></div>`;
+  $('#panel').innerHTML=`${top}<div class="body"><h2>${esc(r.judul)}</h2><small>${esc(r.tanggal)}</small>${r.teks?`<p>${rich(r.teks)}</p>`:''}${open}<button class="close" data-act="close">Tutup</button></div>`;
   $('#sheet').classList.add('on');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#sheet');if(!b)return;
+  if(b.id==='sheet'&&e.target!==b)return;
+  if(sw&&b.closest('.hero')){sw=false;return}
   const n=path[path.length-1];
   if(b.id==='sheet'||b.dataset.act==='close'){$('#sheet').classList.remove('on');return}
   if(b.dataset.go!==undefined){path.push(n.c[+b.dataset.go]);render()}
@@ -206,7 +231,7 @@ async function load(first){
     try{t=localStorage.getItem('kios-csv')||''}catch(_){}
     if(!t||!CONFIG.sheetCsvUrl){t=DEMO;demo=!CONFIG.sheetCsvUrl}
   }
-  if(t===last&&!first)return;last=t;
+  const k=t+'|'+new Date().toDateString();if(k===last&&!first)return;last=k;
   const d=build(csv(t));D=d.root;H=d.slides;path=[D];
   $('#tick').hidden=!d.ticker.length;
   $('#tickt').innerHTML=d.ticker.map(x=>'📌 '+esc(x)).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
