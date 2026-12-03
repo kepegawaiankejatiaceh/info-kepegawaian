@@ -110,7 +110,8 @@ const CONFIG={
   subjudul:"Kejaksaan Tinggi Aceh",
   logo:"🏛️",
   segarkanMenit:5,   // seberapa sering isi diperbarui dari Sheet
-  diamDetik:60       // kembali ke beranda bila layar tidak disentuh
+  diamPdfDetik:300,  // waktu diam (detik) saat sedang membaca PDF
+  diamDetik:90       // kembali ke beranda bila layar tidak disentuh
 };
 /* ========================================================== */
 
@@ -220,7 +221,14 @@ document.addEventListener('click',e=>{
   else if(b.dataset.act==='back'){path.pop();render()}
   else if(b.dataset.act==='home'){path=[D];render()}
 });
-function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{if(path.length>1||$('#sheet').classList.contains('on')){path=[D];$('#sheet').classList.remove('on');render()}},CONFIG.diamDetik*1000)}
+let lastT=Date.now();
+function resetIdle(){lastT=Date.now();clearTimeout(idle);idle=setTimeout(idleCheck,CONFIG.diamDetik*1000)}
+function idleCheck(){
+  const pdf=$('#sheet').classList.contains('on')&&$('#panel .pdf');
+  const lim=(pdf?(CONFIG.diamPdfDetik||300):CONFIG.diamDetik)*1000,left=lim-(Date.now()-lastT);
+  if(left>500){idle=setTimeout(idleCheck,left);return}
+  if(path.length>1||$('#sheet').classList.contains('on')){path=[D];$('#sheet').classList.remove('on');render()}
+}
 ['pointerdown','touchstart','scroll'].forEach(v=>document.addEventListener(v,resetIdle,{passive:true,capture:true}));
 
 async function load(first){
@@ -234,7 +242,7 @@ async function load(first){
     try{t=localStorage.getItem('kios-csv')||''}catch(_){}
     if(!t||!CONFIG.sheetCsvUrl){t=DEMO;demo=!CONFIG.sheetCsvUrl}
   }
-  const k=t+'|'+new Date().toDateString();if(k===last&&!first)return;last=k;
+  const k=t+'|'+new Date().toDateString();if(k===last&&!first)return;if(!first&&(path.length>1||$('#sheet').classList.contains('on')))return;last=k;
   const d=build(csv(t));D=d.root;H=d.slides;path=[D];
   $('#tick').hidden=!d.ticker.length;
   $('#tickt').innerHTML=d.ticker.map(x=>'📌 '+esc(x)).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
