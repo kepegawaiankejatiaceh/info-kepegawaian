@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10223d">
+<title>Admin Kios</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--text:#14202f;--muted:#5d6b82;--line:#d5dce8;--pri:#2563eb;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#162033;--text:#eaf0fa;--muted:#9aa8c0;--line:#2a3855;--pri:#5b8def}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#10223d;color:#fff}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:10px;padding:9px 14px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.del{background:#dc2626}
+main{max-width:760px;margin:0 auto;padding:14px}
+#q{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:3px}
+.card.old{opacity:.6}
+.card small{color:var(--muted)}
+.bd{background:#dc2626;color:#fff;border-radius:8px;font-size:11px;padding:1px 7px;margin-left:6px}
+.act{display:flex;gap:8px;margin-top:6px}
+dialog{width:min(640px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:18px;padding:16px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:120px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tb button{padding:5px 10px;font-size:13px}
+.st{font-size:12px;color:var(--muted);margin-top:3px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10223d;color:#fff;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;z-index:9}
+html{-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(12px + env(safe-area-inset-top))}
+button{min-height:44px;touch-action:manipulation}
+.tb button{min-height:40px}
+input,textarea{font-size:16px}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+.foot{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 4px}
+@media (max-width:560px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media (max-width:420px){.r2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>Admin Kios</b><button id="add">+ Tambah</button></header>
+<main>
+  <div class="st" id="stat">Admin Kios v5 · memuat…</div>
+  <div class="card" id="login" style="display:none"><b>Masuk admin</b><input id="pin" type="password" placeholder="PIN admin" autocomplete="current-password"><small id="lmsg"></small><div class="act"><button id="lgo">Masuk</button></div></div>
+  <input id="q" placeholder="Cari judul, menu, atau submenu">
+  <div id="list"></div>
+</main>
+<datalist id="lm"></datalist><datalist id="ls"></datalist>
+
+<dialog id="dlg">
+<form id="f" autocomplete="off">
+  <b id="ft">Tambah data</b>
+  <div class="r2">
+    <div><label>Menu * (TICKER = teks berjalan, SLIDER = banner)</label><input name="menu" list="lm" required></div>
+    <div><label>Submenu</label><input name="submenu" list="ls"></div>
+  </div>
+  <div class="r2">
+    <div><label>Emoji menu</label><input name="ikon_menu" maxlength="4"></div>
+    <div><label>Emoji submenu</label><input name="ikon_submenu" maxlength="4"></div>
+  </div>
+  <label>Judul *</label><input name="judul" required>
+  <div class="r2">
+    <div><label>Tanggal / keterangan</label><input name="tanggal"></div>
+    <div><label>Tampil sampai (kadaluarsa)</label><input name="kadaluarsa" type="date"></div>
+  </div>
+  <label>Teks</label>
+  <div class="tb">
+    <button type="button" class="sec" data-w="**|**"><b>B</b></button>
+    <button type="button" class="sec" data-w="{merah:|}">Merah</button>
+    <button type="button" class="sec" data-w="{biru:|}">Biru</button>
+    <button type="button" class="sec" data-w="{hijau:|}">Hijau</button>
+    <button type="button" class="sec" data-w="{sorot:|}">Sorot</button>
+    <button type="button" class="sec" id="lnk">Tautan</button>
+  </div>
+  <textarea name="teks"></textarea>
+  <label>Gambar (tempel tautan atau unggah)</label>
+  <input name="gambar"><input type="file" accept="image/*" data-up="gambar"><div class="st" id="st-gambar"></div>
+  <label>PDF (tempel tautan atau unggah)</label>
+  <input name="pdf"><input type="file" accept="application/pdf" data-up="pdf"><div class="st" id="st-pdf"></div>
+  <label>Emoji item (dipakai bila tanpa gambar)</label><input name="ikon" maxlength="4">
+  <div class="foot"><button type="button" class="sec" id="cancel">Batal</button><button type="submit" id="save">Simpan</button></div>
+</form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+window.onerror=m=>{$('#list').innerHTML='<div class="card"><b>Galat halaman</b><small>'+String(m).replace(/</g,'&lt;')+'</small></div>'};
+const F=['menu','ikon_menu','submenu','ikon_submenu','judul','tanggal','teks','gambar','ikon','pdf','kadaluarsa'];
+const $=s=>document.querySelector(s),f=$('#f');
+/* ====== PENGATURAN: tempel URL Web app Apps Script (berakhiran /exec) ====== */
+const CONFIG={apiUrl:'https://script.google.com/macros/s/AKfycbwfAUopYhB5Zf9OTlJ-2Gs-ke2BYhsql9Cn0KJXBFrNuAX2RV4bGRRyNirHtcyqNVX0jQ/exec'};
+async function api(action,arg){
+  if(!CONFIG.apiUrl)throw new Error('apiUrl belum diisi di bagian CONFIG pada file ini.');
+  let j;
+  try{
+    const res=await fetch(CONFIG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:PIN,action,arg}),redirect:'follow'});
+    j=await res.json();
+  }catch(e){throw new Error('Tidak dapat terhubung ke server. Periksa URL penerapan dan pastikan aksesnya "Anyone".')}
+  if(!j.ok)throw new Error(j.error||'Galat tidak diketahui');
+  return j.data;
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R=[],PIN='';try{PIN=sessionStorage.getItem('pin')||''}catch(e){}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function iso(s){s=String(s||'').trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0];
+  if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return ''}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function showLogin(m){PIN='';try{sessionStorage.removeItem('pin')}catch(e){}$('#login').style.display='flex';$('#lmsg').textContent=m||'';$('#list').innerHTML='';$('#stat').textContent='Admin Kios v5 · belum masuk'}
+async function load(){
+  if(!PIN){showLogin();return}
+  $('#login').style.display='none';
+  $('#list').innerHTML='<p>Memuat data…</p>';
+  const to=setTimeout(()=>{$('#stat').textContent='Admin Kios v5 · server belum menjawab setelah 15 detik. Muat ulang halaman.'},15000);
+  try{
+    const i=await api('info');
+    $('#stat').textContent='Admin Kios v5 · tab "'+i.tab+'" · '+i.baris+' baris';
+    R=await api('listRows');
+    try{sessionStorage.setItem('pin',PIN)}catch(e){}
+    render();
+  }catch(e){
+    const m=(e&&e.message)||String(e);
+    if(/PIN/.test(m)){showLogin(m)}
+    else{$('#stat').textContent='Admin Kios v5 · gagal terhubung';$('#list').innerHTML='<div class="card"><b>Gagal memuat data</b><small>'+esc(m)+'</small><div class="act"><button id="retry">Coba lagi</button></div></div>'}
+  }
+  clearTimeout(to);
+}
+function render(){
+  const q=$('#q').value.toLowerCase(),t=today();
+  $('#list').innerHTML=R.filter(r=>[r.judul,r.menu,r.submenu].join(' ').toLowerCase().includes(q)).map(r=>{
+    const k=iso(r.kadaluarsa),old=k&&k<t;
+    return `<div class="card ${old?'old':''}"><small>${esc(r.menu)}${r.submenu?' › '+esc(r.submenu):''}${old?'<span class="bd">Kadaluarsa</span>':''}</small><b>${esc(r.judul)}</b><small>${esc(r.tanggal)}${k?' · tampil sampai '+k:''}</small><div class="act"><button class="sec" data-e="${r.row}">Edit</button><button class="del" data-d="${r.row}">Hapus</button></div></div>`}).join('')||'<p>Belum ada data.</p>';
+  const u=(k,x=[])=>[...new Set([...x,...R.map(r=>r[k]).filter(Boolean)])];
+  $('#lm').innerHTML=u('menu',['TICKER','SLIDER']).map(v=>`<option value="${esc(v)}">`).join('');
+  $('#ls').innerHTML=u('submenu').map(v=>`<option value="${esc(v)}">`).join('');
+}
+function openForm(r){
+  f.reset();f.dataset.row=r?r.row:'';$('#ft').textContent=r?'Ubah data':'Tambah data';
+  $('#st-gambar').textContent='';$('#st-pdf').textContent='';
+  F.forEach(k=>f.elements[k].value=r?(k==='kadaluarsa'?iso(r[k]):r[k]||''):'');
+  $('#dlg').showModal();
+}
+$('#add').onclick=()=>openForm();
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#q').oninput=render;
+$('#list').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='retry')return load();
+  if(b.dataset.e)openForm(R.find(r=>r.row==b.dataset.e));
+  if(b.dataset.d&&confirm('Hapus baris ini dari Sheet?')){
+    try{await api('deleteRow',+b.dataset.d);toast('Terhapus');load()}catch(x){toast('Gagal: '+(x.message||x))}
+  }
+};
+f.onsubmit=async e=>{
+  e.preventDefault();const o={row:f.dataset.row};F.forEach(k=>o[k]=f.elements[k].value);
+  const b=$('#save');b.disabled=true;
+  try{await api('saveRow',o);$('#dlg').close();toast('Tersimpan. Kios memperbarui dalam beberapa menit.');load()}
+  catch(x){toast('Gagal: '+(x.message||x))}
+  b.disabled=false;
+};
+function wrap(a,b){const t=f.teks,s=t.selectionStart,e=t.selectionEnd;t.setRangeText(a+(t.value.slice(s,e)||'teks')+b,s,e,'select');t.focus()}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>wrap(...b.dataset.w.split('|')));
+$('#lnk').onclick=()=>{const u=prompt('Alamat tautan (diawali https://)');if(u&&/^https?:\/\//.test(u)){const t=f.teks,s=t.selectionStart,e=t.selectionEnd;t.setRangeText('['+(t.value.slice(s,e)||'klik di sini')+']('+u+')',s,e,'end')}};
+const raw64=x=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(x)});
+const img64=x=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=no;im.src=URL.createObjectURL(x)});
+document.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{
+  const x=inp.files[0];if(!x)return;const t=inp.dataset.up,st=$('#st-'+t),pdf=x.type==='application/pdf';
+  try{
+    if(t==='pdf'&&!pdf)throw new Error('Pilih file PDF.');
+    if(t==='gambar'&&!x.type.startsWith('image/'))throw new Error('Pilih file gambar.');
+    if(pdf&&x.size>5e6)throw new Error('PDF maksimal 5 MB.');
+    st.textContent='Mengunggah…';
+    const data=pdf?await raw64(x):await img64(x);
+    f.elements[t].value=await api('uploadFile',{name:x.name.replace(/\.[^.]+$/,'')+(pdf?'.pdf':'.jpg'),mime:pdf?'application/pdf':'image/jpeg',data});
+    st.textContent='Terunggah ✓';
+  }catch(e){st.textContent='Gagal: '+(e.message||e)}
+  inp.value='';
+});
+$('#lgo').onclick=()=>{PIN=$('#pin').value.trim();load()};
+$('#pin').onkeydown=e=>{if(e.key==='Enter'){PIN=$('#pin').value.trim();load()}};
+load();
+</script>
+</body>
+</html>
